@@ -32,7 +32,7 @@ export const Route = createFileRoute("/products/$productId")({
   errorComponent: ({ error }: ErrorComponentProps) => (
     <div className={`${container} py-16 text-center`}>
       <h1 className="text-2xl font-bold">This product could not be loaded</h1>
-      <p className="mt-2 text-muted-foreground">{error.message}</p>
+      <p className="mt-2 text-muted-foreground">{error instanceof Error ? error.message : "Please try again."}</p>
     </div>
   ),
   component: ProductPage,
