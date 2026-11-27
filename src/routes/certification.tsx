@@ -1,0 +1,136 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { fallback, zodValidator } from "@tanstack/zod-adapter";
+import { Check, ClipboardCheck } from "lucide-react";
+import { useState } from "react";
+import { z } from "zod";
+import { GuidanceNotice, OfficialLink, VerifyBadge } from "@/components/badges";
+import { DocChecklist } from "@/components/doc-checklist";
+import { DownloadSummaryButton } from "@/components/download-summary-button";
+import { container, PageHeader } from "@/components/page-header";
+import { ProductPicker } from "@/components/product-picker";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { CERTIFICATION_PROCESS, categoryName, getProduct, OFFICIAL_PORTAL_URL } from "@/data/bis";
+import { pageHead } from "@/lib/seo";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/certification")({
+  validateSearch: zodValidator(z.object({ product: fallback(z.string(), "").default("") })),
+  head: () => pageHead("Certification Assistant", "Step-by-step general guidance for BIS certification."),
+  component: CertificationPage,
+});
+
+const STEPS = [
+  "Identify the product",
+  "Identify the applicable Indian Standard",
+  "Mandatory or voluntary?",
+  "Testing requirements",
+  "Required documents",
+  "Application and certification process",
+];
+
+function CertificationPage() {
+  const { product } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const p = getProduct(product);
+  const [step, setStep] = useState(0);
+  const current = p ? step : 0;
+
+  return (
+    <>
+      <PageHeader icon={ClipboardCheck} title="Certification Assistant" description="A guided, six-step walk through the certification journey for your product." />
+      <div className={`${container} space-y-6 py-8`}>
+        <GuidanceNotice>
+          This assistant gives general guidance only. It is not an official BIS decision. BIS alone
+          decides applicability, requirements and the grant of any licence.
+        </GuidanceNotice>
+        <div>
+          <div className="mb-2 flex justify-between text-sm font-medium">
+            <span>Step {current + 1} of {STEPS.length}</span>
+            <span>{Math.round(((current + 1) / STEPS.length) * 100)}%</span>
+          </div>
+          <Progress value={((current + 1) / STEPS.length) * 100} />
+          <ol className="mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            {STEPS.map((s, i) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  disabled={!p && i > 0}
+                  onClick={() => setStep(i)}
+                  className={cn(
+                    "flex h-full w-full cursor-pointer items-center gap-2 rounded-xl border border-border bg-card p-3 text-left text-xs font-medium transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50",
+                    i === current && "border-sky bg-secondary text-primary",
+                  )}
+                >
+                  <span className={cn("grid size-6 shrink-0 place-content-center rounded-full bg-muted", i < current && "bg-success text-primary-foreground", i === current && "bg-primary text-primary-foreground")}>
+                    {i < current ? <Check className="size-3.5" /> : i + 1}
+                  </span>
+                  {s}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <section className="rounded-2xl border border-border bg-card p-6 text-sm">
+          <h2 className="text-xl font-semibold">Step {current + 1}: {STEPS[current]}</h2>
+          <div className="mt-4 space-y-3">
+            {current === 0 ? (
+              <div className="max-w-sm">
+                <ProductPicker value={p?.id ?? ""} onChange={(v) => void navigate({ to: "/certification", search: { product: v } })} />
+                {p ? <p className="mt-3 text-muted-foreground">{p.summary} Category: {categoryName(p.categoryId)}.</p> : null}
+              </div>
+            ) : null}
+            {p && current === 1 ? (
+              <>
+                <p className="font-display text-2xl font-bold text-primary">{p.standard.number}</p>
+                <p className="font-medium">{p.standard.title}</p>
+                <p className="text-muted-foreground">{p.standard.description}</p>
+                <VerifyBadge />
+              </>
+            ) : null}
+            {p && current === 2 ? (
+              <>
+                <p className="text-lg font-semibold">Indicative: {p.certification.indicative}</p>
+                <p className="text-muted-foreground">{p.certification.scheme}</p>
+                <p className="text-muted-foreground">{p.certification.note}</p>
+              </>
+            ) : null}
+            {p && current === 3 ? (
+              <>
+                <ul className="space-y-2">
+                  {p.tests.map((t) => (
+                    <li key={t.type}><span className="font-medium">{t.type}:</span> <span className="text-muted-foreground">{t.purpose}</span></li>
+                  ))}
+                </ul>
+                <Link to="/testing" search={{ product: p.id }} className="font-medium text-sky hover:underline">See full testing details</Link>
+              </>
+            ) : null}
+            {p && current === 4 ? <DocChecklist /> : null}
+            {p && current === 5 ? (
+              <>
+                <ol className="space-y-3">
+                  {CERTIFICATION_PROCESS.map((s, i) => (
+                    <li key={s.title} className="flex gap-3">
+                      <span className="grid size-7 shrink-0 place-content-center rounded-full bg-secondary font-semibold text-primary">{i + 1}</span>
+                      <span><span className="font-medium">{s.title}.</span> <span className="text-muted-foreground">{s.detail}</span></span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <DownloadSummaryButton product={p} />
+                  <OfficialLink href={OFFICIAL_PORTAL_URL}>Official BIS online portal</OfficialLink>
+                  <Link to="/labs" search={{ category: p.categoryId }} className="font-medium text-sky hover:underline">Find testing laboratories</Link>
+                </div>
+              </>
+            ) : null}
+          </div>
+          <div className="mt-6 flex justify-between border-t border-border pt-4">
+            <Button variant="outline" disabled={current === 0} onClick={() => setStep(current - 1)}>Back</Button>
+            <Button disabled={!p || current === STEPS.length - 1} onClick={() => setStep(current + 1)}>Next step</Button>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

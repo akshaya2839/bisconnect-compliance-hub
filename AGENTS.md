@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All standards, tests, documents and labs are demo records in `src/data/bis.ts`; every record keeps a reference link and an unverified flag. Why: nothing may be presented as official BIS fact.
+- Per-device state (history, viewed, bookmarks, checklist) goes through `src/lib/app-store.ts`. Why: the prototype has no login and must stay SSR-safe.
+- Feedback is written only via `src/lib/feedback.functions.ts` (insert-only table). Why: visitors must never read others' feedback.

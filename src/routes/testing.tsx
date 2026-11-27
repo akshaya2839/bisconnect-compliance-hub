@@ -1,0 +1,62 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { fallback, zodValidator } from "@tanstack/zod-adapter";
+import { ArrowRight, FlaskConical } from "lucide-react";
+import { z } from "zod";
+import { DemoBadge, GuidanceNotice } from "@/components/badges";
+import { container, EmptyState, PageHeader } from "@/components/page-header";
+import { ProductPicker } from "@/components/product-picker";
+import { getProduct } from "@/data/bis";
+import { pageHead } from "@/lib/seo";
+
+export const Route = createFileRoute("/testing")({
+  validateSearch: zodValidator(z.object({ product: fallback(z.string(), "").default("") })),
+  head: () => pageHead("Testing Requirements", "Understand product testing requirements in simple language."),
+  component: TestingPage,
+});
+
+function TestingPage() {
+  const { product } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const p = getProduct(product);
+
+  return (
+    <>
+      <PageHeader icon={FlaskConical} title="Testing Requirements" description="See which tests a product usually goes through, explained in simple language." />
+      <div className={`${container} space-y-6 py-8`}>
+        <div className="max-w-sm">
+          <ProductPicker value={p?.id ?? ""} onChange={(v) => void navigate({ to: "/testing", search: { product: v } })} />
+        </div>
+        {!p ? (
+          <EmptyState icon={FlaskConical} title="Choose a product to see its tests">
+            <p>Pick a sample product above to view the type of test, its purpose, parameters and procedure.</p>
+          </EmptyState>
+        ) : (
+          <>
+            <GuidanceNotice>
+              Sample testing information for {p.name} ({p.standard.number}). The official standard and BIS
+              decide the actual tests, limits and methods.
+            </GuidanceNotice>
+            <div className="grid gap-4 lg:grid-cols-3">
+              {p.tests.map((t) => (
+                <article key={t.type} className="card-lift rounded-2xl border border-border bg-card p-6 text-sm">
+                  <DemoBadge />
+                  <h2 className="mt-3 text-base font-semibold">{t.type}</h2>
+                  <p className="mt-2"><span className="font-medium">Purpose: </span><span className="text-muted-foreground">{t.purpose}</span></p>
+                  <p className="mt-3 font-medium">Testing parameters</p>
+                  <ul className="mt-1 list-disc pl-5 text-muted-foreground">
+                    {t.parameters.map((x) => <li key={x}>{x}</li>)}
+                  </ul>
+                  <p className="mt-3"><span className="font-medium">Standard reference: </span><span className="text-muted-foreground">{t.reference}</span></p>
+                  <p className="mt-3"><span className="font-medium">Procedure overview: </span><span className="text-muted-foreground">{t.procedure}</span></p>
+                </article>
+              ))}
+            </div>
+            <Link to="/certification" search={{ product: p.id }} className="inline-flex items-center gap-1 font-medium text-sky hover:underline">
+              Next: Certification Assistant <ArrowRight className="size-4" />
+            </Link>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
