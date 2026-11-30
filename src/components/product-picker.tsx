@@ -1,5 +1,10 @@
-import { CATEGORIES, PRODUCTS } from "@/data/bis";
+import { CATEGORIES, type Product } from "@/data/bis";
+import { useBisData } from "@/lib/bis-queries";
 import { NativeSelect } from "@/components/native-select";
+
+function optionLabel(p: Product): string {
+  return p.sampleOnly ? `${p.name} (sample data)` : p.name;
+}
 
 export function ProductPicker({
   value,
@@ -12,6 +17,8 @@ export function ProductPicker({
   label?: string;
   id?: string;
 }) {
+  const { products } = useBisData();
+  const other = products.filter((p) => !CATEGORIES.some((c) => c.id === p.categoryId));
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
@@ -21,13 +28,24 @@ export function ProductPicker({
         <option value="">Choose a product…</option>
         {CATEGORIES.map((c) => (
           <optgroup key={c.id} label={c.name}>
-            {PRODUCTS.filter((p) => p.categoryId === c.id).map((p) => (
+            {products
+              .filter((p) => p.categoryId === c.id)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {optionLabel(p)}
+                </option>
+              ))}
+          </optgroup>
+        ))}
+        {other.length > 0 ? (
+          <optgroup label="Other">
+            {other.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {optionLabel(p)}
               </option>
             ))}
           </optgroup>
-        ))}
+        ) : null}
       </NativeSelect>
     </div>
   );

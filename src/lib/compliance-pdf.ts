@@ -2,7 +2,7 @@ import {
   DOCUMENT_CATEGORIES,
   OFFICIAL_BIS_URL,
   categoryName,
-  labsForCategory,
+  type Lab,
   type Product,
 } from "@/data/bis";
 
@@ -10,7 +10,7 @@ const DISCLAIMER =
   "This platform is an informational assistance tool and is not an official BIS portal. Users must verify the latest standards, compulsory certification requirements, testing procedures and recognized laboratory details through official BIS sources before making compliance decisions.";
 
 /** Builds and downloads a compliance summary PDF. Call from a click handler only (browser). */
-export async function downloadComplianceSummary(product: Product) {
+export async function downloadComplianceSummary(product: Product, labs: Lab[]) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const width = doc.internal.pageSize.getWidth();
@@ -59,6 +59,7 @@ export async function downloadComplianceSummary(product: Product) {
   write(product.certification.note);
 
   heading("Testing requirements (demo)");
+  if (product.tests.length === 0) write("No tests available for this product.");
   product.tests.forEach((t, i) => {
     write(`${i + 1}. ${t.type} (${t.reference})`, 10, true, 2);
     write(`Purpose: ${t.purpose}`, 10, false, 2);
@@ -75,7 +76,6 @@ export async function downloadComplianceSummary(product: Product) {
   write("Exact document requirements depend on the applicable certification scheme.", 9);
 
   heading("Laboratories (demo records, not verified)");
-  const labs = labsForCategory(product.categoryId);
   if (labs.length === 0) write("No demo laboratory records for this category.");
   labs.forEach((l) => write(`${l.name} - ${l.city}, ${l.state}. ${l.recognition}`));
   write(`Check recognised laboratories at: ${OFFICIAL_BIS_URL}`);

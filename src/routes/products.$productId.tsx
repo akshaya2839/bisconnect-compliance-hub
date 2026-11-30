@@ -1,34 +1,24 @@
-import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { ArrowRight, Package } from "lucide-react";
 import { useEffect } from "react";
-import { DemoBadge, GuidanceNotice, OfficialLink, VerifyBadge } from "@/components/badges";
+import { GuidanceNotice, OfficialLink, RecordBadge, VerifyBadge } from "@/components/badges";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { DownloadSummaryButton } from "@/components/download-summary-button";
 import { container, PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { categoryName, DOCUMENT_CATEGORIES, getProduct, labsForCategory } from "@/data/bis";
+import { categoryName, DOCUMENT_CATEGORIES, getProduct } from "@/data/bis";
 import { appActions } from "@/lib/app-store";
+import { findProduct, labsFor, useBisData } from "@/lib/bis-queries";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/products/$productId")({
-  loader: ({ params }) => {
-    const product = getProduct(params.productId);
-    if (!product) throw notFound();
-    return product;
-  },
+  // Only the sample record is known here; a backend-only product is found in the browser.
+  loader: ({ params }) => getProduct(params.productId) ?? null,
   head: ({ loaderData }) =>
     loaderData
       ? pageHead(`${loaderData.name}: ${loaderData.standard.number}`, loaderData.summary)
-      : { meta: [{ title: "Product not found | BISConnect" }, { name: "robots", content: "noindex" }] },
-  notFoundComponent: () => (
-    <div className={`${container} py-16 text-center`}>
-      <h1 className="text-2xl font-bold">Product not found</h1>
-      <p className="mt-2 text-muted-foreground">This product is not in the demo database.</p>
-      <Button asChild className="mt-6">
-        <Link to="/search">Back to search</Link>
-      </Button>
-    </div>
-  ),
+      : { meta: [{ title: "Product | BISConnect" }, { name: "robots", content: "noindex" }] },
+  notFoundComponent: ProductNotFound,
   errorComponent: ({ error }: ErrorComponentProps) => (
     <div className={`${container} py-16 text-center`}>
       <h1 className="text-2xl font-bold">This product could not be loaded</h1>
@@ -37,6 +27,18 @@ export const Route = createFileRoute("/products/$productId")({
   ),
   component: ProductPage,
 });
+
+function ProductNotFound() {
+  return (
+    <div className={`${container} py-16 text-center`}>
+      <h1 className="text-2xl font-bold">Product not found</h1>
+      <p className="mt-2 text-muted-foreground">This product is not in the demo database.</p>
+      <Button asChild className="mt-6">
+        <Link to="/search">Back to search</Link>
+      </Button>
+    </div>
+  );
+}
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -48,15 +50,28 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 function ProductPage() {
-  const p = Route.useLoaderData();
-  const labs = labsForCategory(p.categoryId);
-  useEffect(() => appActions.addViewed(p.id), [p.id]);
+  const { productId } = Route.useParams();
+  const { products, labs: allLabs, productsLoading } = useBisData();
+  const p = findProduct(products, productId);
+  const viewedId = p?.id;
+  useEffect(() => {
+    if (viewedId) appActions.addViewed(viewedId);
+  }, [viewedId]);
+
+  if (!p) {
+    return productsLoading ? (
+      <p role="status" className={`${container} py-16 text-center text-muted-foreground`}>Loading product…</p>
+    ) : (
+      <ProductNotFound />
+    );
+  }
+  const labs = labsFor(allLabs, p.categoryId);
 
   return (
     <>
       <PageHeader icon={Package} title={p.name} description={`${categoryName(p.categoryId)} · ${p.summary}`}>
         <div className="flex flex-wrap items-center gap-2 text-foreground">
-          <DemoBadge />
+          <RecordBadge sampleOnly={Boolean(p.sampleOnly)} />
           <BookmarkButton productId={p.id} standardNumber={p.standard.number} />
           <DownloadSummaryButton product={p} />
           <Button asChild variant="secondary" size="sm">
@@ -83,6 +98,7 @@ function ProductPage() {
           </Link>
         </Card>
         <Card title="Testing requirements">
+          {p.tests.length === 0 ? <p className="text-muted-foreground">No tests available for this product.</p> : null}
           <ul className="space-y-2">
             {p.tests.map((t) => (
               <li key={t.type}>

@@ -10,7 +10,8 @@ import { container, PageHeader } from "@/components/page-header";
 import { ProductPicker } from "@/components/product-picker";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CERTIFICATION_PROCESS, categoryName, getProduct, OFFICIAL_PORTAL_URL } from "@/data/bis";
+import { CERTIFICATION_PROCESS, categoryName, OFFICIAL_PORTAL_URL } from "@/data/bis";
+import { findProduct, useBisData } from "@/lib/bis-queries";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,8 @@ const STEPS = [
 function CertificationPage() {
   const { product } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const p = getProduct(product);
+  const { products } = useBisData();
+  const p = findProduct(products, product);
   const [step, setStep] = useState(0);
   const current = p ? step : 0;
 
@@ -98,6 +100,7 @@ function CertificationPage() {
             ) : null}
             {p && current === 3 ? (
               <>
+                {p.tests.length === 0 ? <p className="text-muted-foreground">No tests available for this product.</p> : null}
                 <ul className="space-y-2">
                   {p.tests.map((t) => (
                     <li key={t.type}><span className="font-medium">{t.type}:</span> <span className="text-muted-foreground">{t.purpose}</span></li>

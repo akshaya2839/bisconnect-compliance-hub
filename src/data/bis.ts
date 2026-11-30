@@ -48,11 +48,14 @@ export type Product = {
   standard: Standard;
   certification: {
     /** Indicative only: must be confirmed with BIS before any compliance decision. */
-    indicative: "Mandatory" | "Voluntary";
+    /** "Not specified" is used when a backend product has no sample record to take this from. */
+    indicative: "Mandatory" | "Voluntary" | "Not specified";
     scheme: string;
     note: string;
   };
   tests: TestRequirement[];
+  /** Set when the backend is connected but does not have this product: sample data only. */
+  sampleOnly?: true;
 };
 
 const UNVERIFIED_STATUS = "Not verified (demo record)";

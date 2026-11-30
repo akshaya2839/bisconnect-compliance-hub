@@ -16,6 +16,13 @@ export function DemoBadge({ label = "Demo data", className }: { label?: string; 
   );
 }
 
+export const SAMPLE_ONLY_LABEL = "Sample data – not verified BIS information";
+
+/** Demo badge for a product; says so plainly when the record exists only in the sample data. */
+export function RecordBadge({ sampleOnly }: { sampleOnly: boolean }) {
+  return sampleOnly ? <DemoBadge label={SAMPLE_ONLY_LABEL} /> : <DemoBadge />;
+}
+
 export function VerifyBadge({ className }: { className?: string }) {
   return (
     <span

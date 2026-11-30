@@ -6,7 +6,8 @@ import { DemoBadge, GuidanceNotice, OfficialLink } from "@/components/badges";
 import { container, EmptyState, PageHeader } from "@/components/page-header";
 import { CategorySelect } from "@/components/product-picker";
 import { Input } from "@/components/ui/input";
-import { categoryName, LABS } from "@/data/bis";
+import { categoryName } from "@/data/bis";
+import { useBisData } from "@/lib/bis-queries";
 import { pageHead } from "@/lib/seo";
 
 const schema = z.object({
@@ -25,7 +26,8 @@ function LabsPage() {
   const navigate = Route.useNavigate();
   const go = (next: { category: string; location: string }) => void navigate({ to: "/labs", search: next, replace: true });
   const where = location.trim().toLowerCase();
-  const labs = LABS.filter(
+  const { labs: allLabs } = useBisData();
+  const labs = allLabs.filter(
     (l) =>
       (!category || l.categoryIds.includes(category)) &&
       (!where || `${l.city} ${l.state}`.toLowerCase().includes(where)),

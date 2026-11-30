@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { DemoBadge } from "@/components/badges";
+import { RecordBadge } from "@/components/badges";
 import { CategoryIcon } from "@/components/category-icon";
 import { categoryName, type Product } from "@/data/bis";
 
@@ -15,7 +15,7 @@ export function ProductCard({ product }: { product: Product }) {
         <span className="grid size-11 shrink-0 place-content-center rounded-xl bg-secondary text-primary">
           <CategoryIcon id={product.categoryId} className="size-5" />
         </span>
-        <DemoBadge />
+        <RecordBadge sampleOnly={Boolean(product.sampleOnly)} />
       </div>
       <h3 className="mt-4 text-lg font-semibold">{product.name}</h3>
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">

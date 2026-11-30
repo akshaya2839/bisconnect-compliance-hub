@@ -2,12 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { BookOpen, SearchX } from "lucide-react";
 import { z } from "zod";
-import { DemoBadge, OfficialLink, VerifyBadge } from "@/components/badges";
+import { OfficialLink, RecordBadge, VerifyBadge } from "@/components/badges";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { container, EmptyState, PageHeader } from "@/components/page-header";
 import { CategorySelect } from "@/components/product-picker";
 import { Input } from "@/components/ui/input";
 import { categoryName } from "@/data/bis";
+import { useBisData } from "@/lib/bis-queries";
 import { searchProducts } from "@/lib/search";
 import { pageHead } from "@/lib/seo";
 
@@ -25,7 +26,8 @@ export const Route = createFileRoute("/standards")({
 function StandardsPage() {
   const { q, category } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const results = searchProducts(q, category);
+  const { products } = useBisData();
+  const results = searchProducts(q, category, products);
   const go = (next: { q: string; category: string }) => void navigate({ to: "/standards", search: next, replace: true });
 
   return (
@@ -51,7 +53,7 @@ function StandardsPage() {
               <article key={p.id} className="card-lift rounded-2xl border border-border bg-card p-6 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-md bg-primary px-2.5 py-1 font-semibold text-primary-foreground">{p.standard.number}</span>
-                  <div className="flex flex-wrap gap-2"><DemoBadge /><VerifyBadge /></div>
+                  <div className="flex flex-wrap gap-2"><RecordBadge sampleOnly={Boolean(p.sampleOnly)} /><VerifyBadge /></div>
                 </div>
                 <h2 className="mt-3 text-base font-semibold">{p.standard.title}</h2>
                 <p className="mt-2 text-muted-foreground">{p.standard.description}</p>

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { CategoryIcon } from "@/components/category-icon";
 import { categoryName } from "@/data/bis";
 import { appActions } from "@/lib/app-store";
+import { useBisData } from "@/lib/bis-queries";
 import { searchProducts } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +20,8 @@ export function ProductSearch({
   const navigate = useNavigate();
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
-  const suggestions = query.trim() ? searchProducts(query).slice(0, 6) : [];
+  const { products } = useBisData();
+  const suggestions = query.trim() ? searchProducts(query, "", products).slice(0, 6) : [];
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();

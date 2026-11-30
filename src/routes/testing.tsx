@@ -5,7 +5,7 @@ import { z } from "zod";
 import { DemoBadge, GuidanceNotice } from "@/components/badges";
 import { container, EmptyState, PageHeader } from "@/components/page-header";
 import { ProductPicker } from "@/components/product-picker";
-import { getProduct } from "@/data/bis";
+import { findProduct, useBisData } from "@/lib/bis-queries";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/testing")({
@@ -17,7 +17,8 @@ export const Route = createFileRoute("/testing")({
 function TestingPage() {
   const { product } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const p = getProduct(product);
+  const { products } = useBisData();
+  const p = findProduct(products, product);
 
   return (
     <>
@@ -36,6 +37,11 @@ function TestingPage() {
               Sample testing information for {p.name} ({p.standard.number}). The official standard and BIS
               decide the actual tests, limits and methods.
             </GuidanceNotice>
+            {p.tests.length === 0 ? (
+              <EmptyState icon={FlaskConical} title="No tests available">
+                <p>There is no testing information for {p.name} in this prototype. Refer to the official standard.</p>
+              </EmptyState>
+            ) : null}
             <div className="grid gap-4 lg:grid-cols-3">
               {p.tests.map((t) => (
                 <article key={t.type} className="card-lift rounded-2xl border border-border bg-card p-6 text-sm">

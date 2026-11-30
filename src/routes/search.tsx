@@ -8,6 +8,7 @@ import { CategorySelect } from "@/components/product-picker";
 import { ProductSearch } from "@/components/product-search";
 import { POPULAR_SEARCHES } from "@/data/bis";
 import { appActions, useAppState } from "@/lib/app-store";
+import { useBisData } from "@/lib/bis-queries";
 import { searchProducts } from "@/lib/search";
 import { pageHead } from "@/lib/seo";
 
@@ -26,7 +27,8 @@ function SearchPage() {
   const { q, category } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { history } = useAppState();
-  const results = searchProducts(q, category);
+  const { products } = useBisData();
+  const results = searchProducts(q, category, products);
 
   return (
     <>

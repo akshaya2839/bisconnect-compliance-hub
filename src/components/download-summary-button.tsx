@@ -3,10 +3,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/data/bis";
+import { labsFor, useBisData } from "@/lib/bis-queries";
 import { downloadComplianceSummary } from "@/lib/compliance-pdf";
 
 export function DownloadSummaryButton({ product }: { product: Product }) {
   const [busy, setBusy] = useState(false);
+  const { labs } = useBisData();
   return (
     <Button
       type="button"
@@ -15,7 +17,7 @@ export function DownloadSummaryButton({ product }: { product: Product }) {
       onClick={async () => {
         setBusy(true);
         try {
-          await downloadComplianceSummary(product);
+          await downloadComplianceSummary(product, labsFor(labs, product.categoryId));
           toast.success("Compliance summary downloaded");
         } catch {
           toast.error("The PDF could not be created. Please try again.");

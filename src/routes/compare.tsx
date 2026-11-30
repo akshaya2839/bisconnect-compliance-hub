@@ -4,7 +4,8 @@ import { GitCompareArrows } from "lucide-react";
 import { z } from "zod";
 import { container, EmptyState, PageHeader } from "@/components/page-header";
 import { ProductPicker } from "@/components/product-picker";
-import { categoryName, getProduct, type Product } from "@/data/bis";
+import { categoryName, type Product } from "@/data/bis";
+import { findProduct, useBisData } from "@/lib/bis-queries";
 import { pageHead } from "@/lib/seo";
 
 const schema = z.object({
@@ -23,15 +24,16 @@ const ROWS: { label: string; value: (p: Product) => string }[] = [
   { label: "Indian Standard", value: (p) => p.standard.number },
   { label: "Standard title", value: (p) => p.standard.title },
   { label: "Certification (indicative)", value: (p) => `${p.certification.indicative}. ${p.certification.scheme}` },
-  { label: "Tests", value: (p) => p.tests.map((t) => t.type).join("; ") },
+  { label: "Tests", value: (p) => p.tests.map((t) => t.type).join("; ") || "No tests available" },
   { label: "Status", value: (p) => p.standard.status },
 ];
 
 function ComparePage() {
   const { a, b } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const pa = getProduct(a);
-  const pb = getProduct(b);
+  const { products } = useBisData();
+  const pa = findProduct(products, a);
+  const pb = findProduct(products, b);
 
   return (
     <>
@@ -47,8 +49,8 @@ function ComparePage() {
               <thead className="bg-primary text-primary-foreground">
                 <tr>
                   <th className="p-4 font-semibold">Demo data</th>
-                  <th className="p-4 font-semibold">{pa.name}</th>
-                  <th className="p-4 font-semibold">{pb.name}</th>
+                  <th className="p-4 font-semibold">{pa.name}{pa.sampleOnly ? " (sample data)" : ""}</th>
+                  <th className="p-4 font-semibold">{pb.name}{pb.sampleOnly ? " (sample data)" : ""}</th>
                 </tr>
               </thead>
               <tbody>

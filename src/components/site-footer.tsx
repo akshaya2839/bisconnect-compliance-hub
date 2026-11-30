@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ShieldAlert } from "lucide-react";
 import { OFFICIAL_BIS_URL, OFFICIAL_PORTAL_URL } from "@/data/bis";
+import { BackendStatusIndicator } from "@/components/backend-status";
 import { Logo } from "@/components/logo";
 import { container } from "@/components/page-header";
 import { MODULES } from "@/components/site-nav";
@@ -15,6 +16,9 @@ export function SiteFooter() {
             A student prototype that brings Indian Standards, testing, certification guidance and
             laboratory information together in one place. All records are sample data.
           </p>
+          <div className="mt-4">
+            <BackendStatusIndicator />
+          </div>
         </div>
         <div>
           <h2 className="text-sm font-semibold tracking-wide uppercase">Modules</h2>

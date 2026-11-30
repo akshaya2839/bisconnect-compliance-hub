@@ -11,9 +11,13 @@ function haystack(p: Product): string {
 }
 
 /** Finds products where every typed word appears in the name, aliases, category or standard. */
-export function searchProducts(query: string, categoryId = ""): Product[] {
+export function searchProducts(
+  query: string,
+  categoryId = "",
+  products: Product[] = PRODUCTS,
+): Product[] {
   const words = norm(query).split(" ").filter(Boolean);
-  return PRODUCTS.filter((p) => {
+  return products.filter((p) => {
     if (categoryId && p.categoryId !== categoryId) return false;
     if (words.length === 0) return true;
     const text = haystack(p);

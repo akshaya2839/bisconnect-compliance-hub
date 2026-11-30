@@ -3,8 +3,9 @@ import { LayoutDashboard } from "lucide-react";
 import { DemoBadge } from "@/components/badges";
 import { container, PageHeader } from "@/components/page-header";
 import { MODULES } from "@/components/site-nav";
-import { CATEGORIES, getProduct, LABS, POPULAR_SEARCHES, PRODUCTS, type Product } from "@/data/bis";
+import { CATEGORIES, POPULAR_SEARCHES, type Product } from "@/data/bis";
 import { useAppState } from "@/lib/app-store";
+import { findProduct, useBisData } from "@/lib/bis-queries";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/dashboard")({
@@ -22,7 +23,8 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 function StandardList({ ids, empty }: { ids: string[]; empty: string }) {
-  const items = ids.map(getProduct).filter((p): p is Product => Boolean(p));
+  const { products } = useBisData();
+  const items = ids.map((id) => findProduct(products, id)).filter((p): p is Product => Boolean(p));
   if (items.length === 0) return <p className="text-muted-foreground">{empty}</p>;
   return (
     <ul className="space-y-2">
@@ -40,10 +42,11 @@ function StandardList({ ids, empty }: { ids: string[]; empty: string }) {
 
 function DashboardPage() {
   const { history, viewed, bookmarks } = useAppState();
+  const { products, labs } = useBisData();
   const stats = [
-    { label: "Standards in demo database", value: PRODUCTS.length },
+    { label: "Standards in demo database", value: products.length },
     { label: "Product categories", value: CATEGORIES.length },
-    { label: "Demo laboratory records", value: LABS.length },
+    { label: "Demo laboratory records", value: labs.length },
     { label: "Saved standards", value: bookmarks.length },
   ];
 

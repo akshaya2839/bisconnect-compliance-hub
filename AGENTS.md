@@ -31,5 +31,8 @@ use the editor.
 
 ## Project rules
 - All standards, tests, documents and labs are demo records in `src/data/bis.ts`; every record keeps a reference link and an unverified flag. Why: nothing may be presented as official BIS fact.
+- Screens read products and labs only through `useBisData()` in `src/lib/bis-queries.ts`, never from `PRODUCTS`/`LABS` directly; `src/data/bis.ts` is the fallback. Why: the user's Express backend is the data source and sample data must cover it when unreachable.
+- Backend calls go through `src/lib/api.ts` and run in the browser only (`useQuery`, no loaders or server functions). Why: the SSR server cannot reach a backend on the user's localhost.
+- Backend-to-frontend field mapping lives only in `src/lib/api-adapters.ts`; missing compliance fields come from the sample record with the same product ID or are shown as not available, never inferred. Why: the user forbids invented compliance information.
 - Per-device state (history, viewed, bookmarks, checklist) goes through `src/lib/app-store.ts`. Why: the prototype has no login and must stay SSR-safe.
 - Feedback is written only via `src/lib/feedback.functions.ts` (insert-only table). Why: visitors must never read others' feedback.
