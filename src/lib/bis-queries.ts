@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useHydrated } from "@tanstack/react-router";
 import { LABS, PRODUCTS, type Lab, type Product } from "@/data/bis";
 import { apiGetList, apiHealth } from "@/lib/api";
 import {
@@ -52,6 +53,10 @@ export function useBisData(): BisData {
   const health = useQuery(healthQuery);
   const products = useQuery(productsQuery);
   const labs = useQuery(labsQuery);
+  // A page section can finish hydrating after the backend has answered; it must still start
+  // from the sample data the server rendered, then switch.
+  const hydrated = useHydrated();
+  if (!hydrated) return { products: PRODUCTS, labs: LABS, productsLoading: true, status: "checking" };
 
   let status: BackendStatus = "sample";
   if (health.isPending || products.isPending || labs.isPending) status = "checking";
